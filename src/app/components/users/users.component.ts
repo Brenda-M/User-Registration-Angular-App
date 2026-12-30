@@ -18,6 +18,7 @@ export class UsersComponent implements OnInit {
   loaded: boolean = false;
   enableAdd: boolean = false;
   showUserForm: boolean = false;
+  editingIndex: number = -1;
   @ViewChild('userForm')form: any;
 
   constructor() { }
@@ -58,14 +59,42 @@ export class UsersComponent implements OnInit {
     if (!valid){
       console.log('Form is not valid');
     } else {
-      value.isActive = true;
-      value.registered = new Date();
-      this.users.unshift(value);
-      value.hide = true;
+      if (this.editingIndex === -1) {
+        value.isActive = true;
+        value.registered = new Date();
+        this.users.unshift(value);
+        value.hide = true;
+      } else {
+        this.users[this.editingIndex] = { ...this.users[this.editingIndex], ...value };
+        this.editingIndex = -1;
+      }
 
       this.form.reset();
-
+      this.showUserForm = false;
     }
-    
+  }
+
+  deleteUser(index: number) {
+    if (confirm('Are you sure you want to delete this user?')) {
+      this.users.splice(index, 1);
+    }
+  }
+
+  editUser(index: number) {
+    const userToEdit = this.users[index];
+    this.user = { ...userToEdit };
+    this.editingIndex = index;
+    this.showUserForm = true;
+    window.scrollTo(0, 0);
+  }
+
+  cancelEdit() {
+    this.editingIndex = -1;
+    this.user = {
+      firstName: '',
+      lastName: '',
+      email: ''
+    };
+    this.showUserForm = false;
   }
 }
